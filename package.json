@@ -1,0 +1,23 @@
+{
+  "name": "taoevm-guard-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/core",
+    "packages/cli",
+    "apps/web"
+  ],
+  "scripts": {
+    "sync:precompiles": "node scripts/sync-precompiles.mjs",
+    "build": "npm --workspace @taoevm-guard/core run build && npm --workspace @taoevm-guard/cli run build && npm --workspace @taoevm-guard/web run build",
+    "test": "npm --workspace @taoevm-guard/core run test && npm --workspace @taoevm-guard/cli run test",
+    "test:unit": "npm --workspace @taoevm-guard/core run test:unit && npm --workspace @taoevm-guard/cli run test",
+    "test:rpc": "npm --workspace @taoevm-guard/core run test:rpc",
+    "dev:web": "npm --workspace @taoevm-guard/web run dev"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "@types/node": "^22.13.10"
+  }
+}

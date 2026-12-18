@@ -1,0 +1,15 @@
+{
+  "name": "@taoevm-guard/cli",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "taoevm-guard": "./dist/src/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/*.test.js"
+  },
+  "dependencies": {
+    "@taoevm-guard/core": "1.0.0"
+  }
+}

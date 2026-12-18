@@ -1,0 +1,47 @@
+name: TaoEVM Guard (Subtensor EVM Static Analysis)
+
+on:
+  push:
+    branches: [main]
+    paths: ["**/*.sol"]
+  pull_request:
+    paths: ["**/*.sol"]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  taoevm-guard:
+    name: Analyze Subtensor EVM Contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install and build TaoEVM Guard
+        run: |
+          npm ci
+          npm --workspace @taoevm-guard/core run build
+          npm --workspace @taoevm-guard/cli run build
+
+      - name: Run TaoEVM Guard (SARIF report)
+        id: guard
+        continue-on-error: true
+        run: |
+          node packages/cli/dist/src/cli.js check examples/fixed --format sarif > taoevm-guard.sarif
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: taoevm-guard.sarif
+
+      - name: Enforce zero errors
+        if: steps.guard.outcome == 'failure'
+        run: exit 1
