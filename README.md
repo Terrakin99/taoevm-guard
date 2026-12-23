@@ -2,6 +2,14 @@
 
 TaoEVM Guard is a zero-`solc` Solidity static analyzer and live read-only precompile workbench for Bittensor Subtensor EVM. It catches Subtensor-specific contract bugs (wei vs. rao scaling errors, Staking V1/V2 mixups, `DELEGATECALL` reverts on signed-dispatch precompiles, unnormalized `u16` metagraph scores, bad `0x080x` addresses, and mismatched selectors) in under 20 ms, and lets you inspect live Mainnet and Testnet precompiles with zero wallet setup.
 
+Built for the **2026 Bittensor Global Hackathon** (Track 2: Dev Tools & Infrastructure).
+
+- **Live Web App:** https://taoevm-guard.pages.dev
+- **Demo Video (YouTube):** https://youtu.be/qSV3WG79nYg
+- **HackQuest Submission:** https://www.hackquest.io/projects/TaoEVM-Guard
+
+[![Watch the TaoEVM Guard Demo](https://img.youtube.com/vi/qSV3WG79nYg/hqdefault.jpg)](https://youtu.be/qSV3WG79nYg)
+
 ## Why this exists
 
 Deploying standard Solidity onto Bittensor Subtensor EVM introduces failure modes that regular EVM linters do not know about:
