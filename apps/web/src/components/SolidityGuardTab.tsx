@@ -10,7 +10,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
-      - run: npx @taoevm-guard/cli check ./src --format sarif > taoevm-guard.sarif`;
+      - name: Install TaoEVM Guard CLI
+        run: |
+          git clone --depth 1 https://github.com/Terrakin99/taoevm-guard.git /tmp/taoevm-guard
+          npm --prefix /tmp/taoevm-guard ci
+          npm --prefix /tmp/taoevm-guard --workspace @taoevm-guard/core run build
+          npm --prefix /tmp/taoevm-guard --workspace @taoevm-guard/cli run build
+      - name: Scan Solidity contracts
+        run: node /tmp/taoevm-guard/packages/cli/dist/src/cli.js check ./src --format sarif > taoevm-guard.sarif`;
 
 interface DiffLine {
   kind: "same" | "removed" | "added";
@@ -20,18 +27,34 @@ interface DiffLine {
 function computeSimpleDiff(before: string, after: string): DiffLine[] {
   const a = before.split("\n");
   const b = after.split("\n");
-  const out: DiffLine[] = [];
-  const max = Math.max(a.length, b.length);
-  for (let i = 0; i < max; i++) {
-    const la = a[i];
-    const lb = b[i];
-    if (la === lb) {
-      if (la !== undefined) out.push({ kind: "same", text: la });
-    } else {
-      if (la !== undefined) out.push({ kind: "removed", text: la });
-      if (lb !== undefined) out.push({ kind: "added", text: lb });
+  const m = a.length;
+  const n = b.length;
+  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
+
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 0; j--) {
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
     }
   }
+
+  const out: DiffLine[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < m && j < n) {
+    if (a[i] === b[j]) {
+      out.push({ kind: "same", text: a[i] });
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      out.push({ kind: "removed", text: a[i] });
+      i++;
+    } else {
+      out.push({ kind: "added", text: b[j] });
+      j++;
+    }
+  }
+  while (i < m) out.push({ kind: "removed", text: a[i++] });
+  while (j < n) out.push({ kind: "added", text: b[j++] });
   return out;
 }
 

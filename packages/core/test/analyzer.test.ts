@@ -242,4 +242,44 @@ describe("TaoEVM Guard Core Analyzer", () => {
     `;
     assert.equal(analyzeSolidity(commented).diagnostics.length, 0);
   });
+
+  it("rule fix guidance for IAddressMapping passes TAO008 cleanly", () => {
+    const guidanceSnippet = `
+      interface IAddressMapping {
+        function addressMapping(address target_address) external view returns (bytes32);
+      }
+      contract GoodMap {
+        function map(address addr) external view returns (bytes32) {
+          return IAddressMapping(0x000000000000000000000000000000000000080c).addressMapping(addr);
+        }
+      }
+    `;
+    const diags = analyzeSolidity(guidanceSnippet).diagnostics;
+    assert.equal(diags.filter((d) => d.ruleId === "TAO008").length, 0);
+  });
+
+  it("TAO001: catches raw msg.value passed to lockStake / burnAlpha", () => {
+    const bad = `
+      contract BadLock {
+        IStakingV2 constant S = IStakingV2(0x0000000000000000000000000000000000000805);
+        function f(bytes32 hk) external payable {
+          S.lockStake(hk, msg.value, 10);
+        }
+      }
+    `;
+    assert.ok(analyzeSolidity(bad).diagnostics.some((d) => d.ruleId === "TAO001"));
+  });
+
+  it("TAO006: does not suppress warning when 65535 only appears in an unrelated check", () => {
+    const bad = `
+      contract BadScore {
+        IMetagraph constant M = IMetagraph(0x0000000000000000000000000000000000000802);
+        function f(uint16 n, uint16 u) external view returns (bool) {
+          uint16 s = M.getVtrust(n, u);
+          return s >= 80 && M.getConsensus(n, u) < 65535;
+        }
+      }
+    `;
+    assert.ok(analyzeSolidity(bad).diagnostics.some((d) => d.ruleId === "TAO006"));
+  });
 });

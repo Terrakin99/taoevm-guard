@@ -25,11 +25,11 @@ const PRESETS: QuickPreset[] = [
     args: ["1"],
   },
   {
-    id: "subnet-total",
-    label: "ISubnet(0x0803).getTotalNetworks()",
-    address: "0x0000000000000000000000000000000000000803",
-    fnName: "getTotalNetworks",
-    args: [],
+    id: "address-mapping-staking",
+    label: "IAddressMapping(0x080c).addressMapping(0x0805)",
+    address: "0x000000000000000000000000000000000000080c",
+    fnName: "addressMapping",
+    args: ["0x0000000000000000000000000000000000000805"],
   },
   {
     id: "timestamp-now",
@@ -174,7 +174,16 @@ export function PrecompileExplorerTab() {
                 role="radio"
                 aria-checked={network === net}
                 className={network === net ? "seg-item active" : "seg-item"}
-                onClick={() => setNetwork(net)}
+                onClick={() => {
+                  setNetwork(net);
+                  setErrorMsg(null);
+                  setRawResult(null);
+                  setDecoded([]);
+                  setCallMeta(null);
+                  if (activeFn) {
+                    void runCall(net, selectedAddr, activeFn, argValues);
+                  }
+                }}
               >
                 {NETWORK_INFO[net].label}
               </button>

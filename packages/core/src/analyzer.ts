@@ -13,6 +13,7 @@ const RAO_FUNCTIONS = new Set([
   "addStake",
   "addStakeLimit",
   "addStakeBurn",
+  "lockStake",
   "removeStake",
   "removeStakeLimit",
   "removeStakeFull",
@@ -21,8 +22,13 @@ const RAO_FUNCTIONS = new Set([
   "transferStake",
   "swapStake",
   "swapStakeLimit",
+  "simSwapTaoForAlpha",
+  "burnAlpha",
+  "recycleAlpha",
+  "addCollateral",
   "mintGamma",
   "mintGammaWithStake",
+  "simMintGamma",
   "depositGamma",
   "withdrawGamma",
   "contribute",
@@ -579,10 +585,10 @@ export function analyzeSolidity(source: string, file = "Contract.sol"): Analysis
   }
 
   for (const [varName, declOffset] of metagraphScoreVars.entries()) {
-    // Check if the variable is normalized anywhere nearby (/ 65535 or / type(uint16).max or / U16_MAX)
+    // Check if this specific variable is divided by 65535 / type(uint16).max / U16_MAX nearby
     const afterDecl = clean.slice(declOffset, declOffset + 700);
     const isNormalized = new RegExp(
-      `${varName}[^;]*(?:\\/\\s*(?:65535|65_535|type\\s*\\(\\s*uint16\\s*\\)\\s*\\.\\s*max|U16_MAX|MAX_U16)|65535|type\\s*\\(\\s*uint16\\s*\\)\\s*\\.\\s*max)`
+      `\\b${varName}\\b[^;\\n]*\\/\\s*(?:65535|65_535|type\\s*\\(\\s*uint16\\s*\\)\\s*\\.\\s*max|U16_MAX|MAX_U16)`
     ).test(afterDecl);
     if (isNormalized) continue;
 

@@ -24,11 +24,12 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install and build TaoEVM Guard
+      - name: Install, build, and test TaoEVM Guard
         run: |
           npm ci
           npm --workspace @taoevm-guard/core run build
           npm --workspace @taoevm-guard/cli run build
+          npm test
 
       - name: Run TaoEVM Guard (SARIF report)
         id: guard

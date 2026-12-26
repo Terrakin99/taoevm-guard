@@ -87,7 +87,7 @@ The web app includes three tabs:
 
 ## Foundry / Hardhat CI integration
 
-Copy `.github/workflows/taoevm-guard.yml` into your repository to run TaoEVM Guard on every Solidity pull request and upload SARIF 2.1.0 findings to GitHub Code Scanning.
+Use the copyable GitHub Actions workflow inside the **Solidity Guard** tab (or clone this repo in CI and run `node packages/cli/dist/src/cli.js check ./src --format sarif > taoevm-guard.sarif`) to check Solidity pull requests and upload SARIF 2.1.0 findings to GitHub Code Scanning. This repository's own `.github/workflows/taoevm-guard.yml` runs unit tests and SARIF checks automatically on every push.
 
 ## License
 

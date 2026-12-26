@@ -100,16 +100,17 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
         continue;
       }
       const data = await upstream.json();
+      const hasRpcError = Boolean(data && typeof data === "object" && "error" in data && data.error);
       const response = jsonResponse(
         { network, endpoint, ...data },
         200,
         {
-          "cache-control": "public, max-age=20, s-maxage=20",
-          "x-taoevm-cache": "MISS",
+          "cache-control": hasRpcError ? "no-store" : "public, max-age=20, s-maxage=20",
+          "x-taoevm-cache": hasRpcError ? "BYPASS-ERROR" : "MISS",
         }
       );
 
-      if (cfCaches) {
+      if (cfCaches && !hasRpcError) {
         await cfCaches.put(cacheRequest, response.clone());
       }
       return response;

@@ -49,7 +49,7 @@ export const RULES: RuleDefinition[] = [
     summary:
       "Subtensor precompiles require a 32-byte Substrate AccountId (bytes32), not a 20-byte EVM address (msg.sender / address) or raw SS58 string.",
     fixGuidance:
-      "Pass a validated bytes32 Substrate public key, or map an EVM address via IAddressMapping(0x080c).addressToAccountId(addr).",
+      "Pass a validated bytes32 Substrate public key, or map an EVM address via IAddressMapping(0x080c).addressMapping(addr).",
   },
   {
     id: "TAO006",
@@ -139,7 +139,7 @@ export const RULES: RuleDefinition[] = [
     summary:
       "Casting an EVM address with `bytes32(uint256(uint160(addr)))` or `bytes32(bytes20(addr))` does not match Subtensor's Frontier HashedAddressMapping (`blake2b_256('evm:' || h160)`).",
     fixGuidance:
-      "Call `IAddressMapping(0x000000000000000000000000000000000000080c).addressToAccountId(addr)` on-chain.",
+      "Call `IAddressMapping(0x000000000000000000000000000000000000080c).addressMapping(addr)` on-chain.",
   },
 ];
 
